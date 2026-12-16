@@ -302,3 +302,4 @@ h2.sec{font-size:clamp(26px,3vw,34px);margin:38px 0 4px}
 .slide .vis.groups .plate{min-width:clamp(90px,13vw,200px);min-height:clamp(90px,13vw,200px);padding:clamp(10px,1.6vw,22px)}
 .slide .vis.arr{gap:clamp(6px,1.2vw,16px);padding:clamp(10px,2vw,26px)}
 .slide.hasvis h2{margin-bottom:0}
+.slide .vis.arr{margin:auto}
