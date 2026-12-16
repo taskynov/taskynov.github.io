@@ -244,7 +244,7 @@ let LEGAL = null;
 async function vLegal(k) {
   LEGAL = LEGAL || await fetch('legal.json').then(r => r.json());
   const d = LEGAL[k][L] || LEGAL[k].ru, S = C.SELLER;
-  const fill = s => s.replace(/\{seller\}/g, esc(S.name)).replace(/\{iin\}/g, esc(S.iin)).replace(/\{city\}/g, esc(S.city)).replace(/\{wa\}/g, '+' + C.WA).replace(/\{trial\}/g, C.TRIAL_DAYS).replace(/\{plans\}/g, C.PLANS.map(p => `${p.ru} — ${fmt(p.price)} ₸`).join('; '));
+  const fill = s => (S.iin && !/_/.test(S.iin) ? s : s.replace(/ \((ИИН\/БИН|ЖСН\/БСН) \{iin\}, /g, ' (')).replace(/\{seller\}/g, esc(S.name)).replace(/\{iin\}/g, esc(S.iin)).replace(/\{city\}/g, esc(S.city)).replace(/\{wa\}/g, '+' + C.WA).replace(/\{trial\}/g, C.TRIAL_DAYS).replace(/\{plans\}/g, C.PLANS.map(p => `${p.ru} — ${fmt(p.price)} ₸`).join('; '));
   return `<article class="legal"><h1 class="t">${esc(d.title)}</h1><p class="sub">${esc(d.date)}</p>${d.body.map(b => b.h ? `<h2>${esc(b.h)}</h2>` : `<p>${fill(esc(b.p))}</p>`).join('')}</article>${foot()}`;
 }
 

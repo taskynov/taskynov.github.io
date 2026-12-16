@@ -13,5 +13,5 @@ window.TSK = {
   ],
   TRIAL_DAYS: 3,
   // Реквизиты продавца для оферты (вписывает Арсен)
-  SELLER: { name: 'ИП ________________', iin: '____________', city: 'Орал', email: '' }
+  SELLER: { name: 'Арсен (TASKYNOV STUDIO)', iin: '', city: 'Орал', email: '' }
 };
