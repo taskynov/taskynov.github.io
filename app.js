@@ -103,8 +103,10 @@ async function loadProfile() {
   if (!sb) return;
   const { data: s } = await sb.auth.getSession(); SESSION = s.session;
   if (!SESSION) return;
-  const { data } = await sb.from('profiles').select('*').eq('id', SESSION.user.id).maybeSingle();
-  PROFILE = data;
+  lastUid = SESSION.user.id;
+  const q = sb.from('profiles').select('*').eq('id', SESSION.user.id).maybeSingle();
+  const r = await Promise.race([q, new Promise(res => setTimeout(() => res({ data: null }), 8000))]);
+  PROFILE = r.data;
 }
 const hasAccess = () => PROFILE && (PROFILE.is_admin || new Date(PROFILE.trial_until) > new Date() || (PROFILE.pro_until && new Date(PROFILE.pro_until) > new Date()));
 const lt = l => L === 'kk' ? l.title : (l.title_ru || l.title);
@@ -433,6 +435,11 @@ $('lkk').onclick = () => { L = 'kk'; try { localStorage.setItem('tl', 'kk') } ca
 $('lru').onclick = () => { L = 'ru'; try { localStorage.setItem('tl', 'ru') } catch (e) { } chrome(); route(); if (P) drawPlayer() };
 $('burger').onclick = () => $('side').classList.toggle('open');
 window.addEventListener('hashchange', route);
-if (sb) sb.auth.onAuthStateChange(async (ev) => { if (ev === 'SIGNED_OUT' || ev === 'SIGNED_IN') { await loadProfile(); chrome(); } });
+// NB: never await supabase calls inside onAuthStateChange — it deadlocks the auth lock and the site hangs. Defer instead.
+let lastUid = null;
+if (sb) sb.auth.onAuthStateChange((ev, session) => {
+  const uid = session?.user?.id || null;
+  if ((ev === 'SIGNED_OUT' || ev === 'SIGNED_IN') && uid !== lastUid) { lastUid = uid; setTimeout(async () => { await loadProfile(); chrome(); route(); }, 0); }
+});
 await Promise.all([loadCatalog(), loadProfile()]);
 chrome(); route();
