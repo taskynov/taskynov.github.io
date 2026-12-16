@@ -127,7 +127,9 @@ const scene = `<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xM
 <g transform="translate(760 470) scale(1.3)" fill="#6b4a2b"><path d="M0 20 q6 -14 22 -12 l18 0 q8 -10 14 -2 l-4 4 q-4 6 -10 8 l0 22 -4 0 -2 -16 -16 0 -2 16 -4 0 0 -18 q-8 0 -12 -2z"/></g>
 </svg>`;
 const IC = { math: '∑', algebra: 'x²', geom: '△', kaz: 'Ә', kazlit: 'Қ', read: '📖', sauat: 'Аә', rus: 'Ру', ruslit: 'Лит', eng: 'En', dunie: '🌍', zharat: '🌱', bio: '🧬', chem: '⚗', phys: '⚡', geo: '🗺', histkz: '🏛', histw: '🏺', law: '§', inf: '‹/›', cifr: '💻', music: '♪', art: '✂', pe: '⚽', tarbie: '⭐' };
-const subjCard = s => `<a href="#s-${s[0]}"><span class="ic" style="background:${s[3]}1f;color:${s[3]}">${IC[s[0]] || esc(s[4])}</span><span><b>${esc(sname(s))}</b><small>${s[5] === s[6] ? s[5] : s[5] + '–' + s[6]} ${t().grade}</small></span>${cnt(s[0]) ? `<span class="cnt">${cnt(s[0])}</span>` : ''}</a>`;
+const IMG = 'img/';
+const subjCard = s => `<a class="sc" href="#s-${s[0]}" style="--c:${s[3]}"><span class="im"><img src="${IMG}s/${s[0]}.webp" alt="" loading="lazy" width="240" height="240" onerror="this.remove()"><span class="ic">${IC[s[0]] || esc(s[4])}</span></span><span class="tx"><b>${esc(sname(s))}</b><small>${s[5] === s[6] ? s[5] : s[5] + '–' + s[6]} ${t().grade}</small></span>${cnt(s[0]) ? `<span class="cnt">${cnt(s[0])}</span>` : ''}</a>`;
+const lessonCard = l => { const s = sub(l.s), x = t(); return `<a class="lc" href="#l-${l.id}"><span class="cv" style="--c:${s[3]}"><img src="${IMG}s/${l.s}.webp" alt="" loading="lazy" onerror="this.remove()"><em class="badge ${l.free ? 'free' : 'lk'}">${l.free ? x.free : 'Pro'}</em></span><span class="lt"><small>${esc(sname(s))} · ${l.g} ${x.grade}</small><b>${esc(lt(l))}</b><span>${x.tabs.slice(0, 4).join(' · ')}</span></span></a>`; };
 const HOME = {
   kk: { stats: [['25', 'пән'], ['1–11', 'сынып'], ['3 күн', 'тегін, тіркелгенде'], ['ҚАЗ · РУС', 'интерфейс']],
     whyH: 'Неліктен TASKYNOV', why: [['#0a86b8', '▶', 'Үш басуда дайын сабақ', 'Пән → сынып → тоқсан. Сабақ бірден толық экранда ашылады.'], ['#1f9d55', '✓', 'Тест бірден тексеріледі', 'Оқушылар жауап береді, нәтиже сол сәтте көрінеді.'], ['#e0782b', '🖨', 'Басып шығаруға дайын', 'Жұмыс парағы А4 форматта, бір батырмамен басылады.'], ['#c9a10f', '🎲', 'Сабақтағы ойындар', 'Жұптау, рет бойынша қою — бүкіл сыныппен смартбордта.']],
@@ -138,21 +140,45 @@ const HOME = {
     howH: 'Как это работает', how: [['Зарегистрируйтесь', 'Телефон и пароль — 3 дня полного доступа.'], ['Выберите урок', 'Предмет, класс, четверть — и «Запустить урок».'], ['Подключите тариф', 'Перевод Kaspi — и все уроки открыты.']],
     ctaH: 'Готовы к завтрашнему уроку?', ctaP: 'Зарегистрируйтесь — 3 дня все уроки бесплатно.', ctaB: 'Начать бесплатно' }
 };
+const H2 = {
+  kk: { h1: 'Ертеңгі сабақ дайын. Тек «Бастау» батырмасын басыңыз', chips: ['25 пән', '1–11 сынып', 'Қазақ тілінде', '3 күн тегін'],
+    fmtH: 'Бір сабақта — 5 дайын материал', fmtP: 'Сабақты ашасыз да, смартбордта бірден жүргізесіз. Ештеңе жүктеп, түрлендірудің қажеті жоқ.',
+    fmt: [['shot-slides', 'Презентация', 'Түрлі түсті слайдтар, толық экранда'], ['shot-quiz', 'Тест', 'Жауап бірден тексеріледі'], ['sheet', 'Жұмыс парағы', 'А4, бір батырмамен басып шығару'], ['game', 'Ойын', 'Бүкіл сыныппен тақтада'], ['shot-game', 'Тақтаға тапсырма', 'Жұптау, рет бойынша қою']],
+    befH: 'Кешті дәптер мен слайдқа емес, отбасыңызға арнаңыз', bef: [['evening', 'Бұрын', 'Әр сабаққа кешке дейін слайд, тест, үлестірме дайындау. Интернеттен орыс тіліндегі материалды аударып отыру.'], ['teacher', 'TASKYNOV-пен', 'Пәнді, сыныпты, тоқсанды таңдайсыз — дайын сабақ 1 минутта ашылады. Қазақ тілінде, тоқсан бойынша реттелген.']],
+    subjH: 'Пәндер', freeH: 'Тегін сабақтар — қазір көріп шығыңыз', freeP: 'Тіркелмей-ақ ашылады',
+    holH: 'Мерекелер мен тәрбие сағаттары', holP: 'Наурыз, Тәуелсіздік күні, Жаңа жыл, 1 қыркүйек — дайын сабақтар, ойындар және AI-видеолар. TASKYNOV STUDIO-ның өз анимациясы.', holB: 'Жаңа жыл сабағын ашу',
+    prH: 'Тарифтер', prP: 'Барлық пәндер мен сабақтар. Тіркелгенде — 3 күн тегін.', month: ['1 ай', '6 ай', '12 ай'], prB: 'Толығырақ',
+    faqH: 'Жиі қойылатын сұрақтар', faq: [['Тегін көруге бола ма?', 'Иә. Тегін сабақтар бәріне ашық. Тіркелсеңіз — 3 күн бойы барлық сабақтар толық ашылады.'], ['Қалай төлеймін?', '«Сатып алу» батырмасын басасыз — WhatsApp ашылады. Kaspi аударымы түскен соң қолжетімділік жұмыс уақытында 15 минут ішінде қосылады.'], ['Смартбордта жұмыс істей ме?', 'Иә. Сайт кез келген браузерде ашылады: смартборд, ноутбук, телефон. Ештеңе орнатудың қажеті жоқ.'], ['Қай тілде?', 'Сабақтар қазақ тілінде. Сайт интерфейсін орыс тіліне ауыстыруға болады.'], ['Маған керек тақырып жоқ болса?', 'WhatsApp-қа жазыңыз — сол тақырыптың сабағын бірінші болып дайындаймыз. Жаңа сабақтар әр апта қосылады.']],
+    ctaH: 'Ертеңгі сабаққа дайынсыз ба?', ctaP: 'Тіркеліңіз — 3 күн барлық сабақтар тегін.', ctaB: 'Тегін бастау' },
+  ru: { h1: 'Завтрашний урок уже готов. Осталось нажать «Начать»', chips: ['25 предметов', '1–11 классы', 'На казахском', '3 дня бесплатно'],
+    fmtH: 'В одном уроке — 5 готовых материалов', fmtP: 'Открываете урок и сразу ведёте его на смартборде. Ничего не нужно скачивать и переделывать.',
+    fmt: [['shot-slides', 'Презентация', 'Яркие слайды на весь экран'], ['shot-quiz', 'Тест', 'Ответ проверяется сразу'], ['sheet', 'Рабочий лист', 'А4, печать одной кнопкой'], ['game', 'Игра', 'Всем классом у доски'], ['shot-game', 'Задание на доску', 'Найди пару, расставь по порядку']],
+    befH: 'Вечер — семье, а не слайдам и тетрадям', bef: [['evening', 'Раньше', 'Каждый вечер — слайды, тест и раздатка к уроку. Перевод материалов из интернета с русского языка.'], ['teacher', 'С TASKYNOV', 'Выбираете предмет, класс и четверть — готовый урок открывается за минуту. На казахском, по четвертям.']],
+    subjH: 'Предметы', freeH: 'Бесплатные уроки — посмотрите прямо сейчас', freeP: 'Открываются без регистрации',
+    holH: 'Праздники и классные часы', holP: 'Наурыз, День Независимости, Новый год, 1 сентября — готовые уроки, игры и AI-видео. Собственная анимация TASKYNOV STUDIO.', holB: 'Открыть новогодний урок',
+    prH: 'Тарифы', prP: 'Все предметы и уроки. После регистрации — 3 дня бесплатно.', month: ['1 месяц', '6 месяцев', '12 месяцев'], prB: 'Подробнее',
+    faqH: 'Частые вопросы', faq: [['Можно посмотреть бесплатно?', 'Да. Бесплатные уроки открыты всем. После регистрации 3 дня открыты все уроки.'], ['Как оплатить?', 'Нажимаете «Купить» — откроется WhatsApp. После перевода Kaspi доступ включается в течение 15 минут в рабочее время.'], ['Работает на смартборде?', 'Да. Сайт открывается в любом браузере: смартборд, ноутбук, телефон. Ничего устанавливать не нужно.'], ['На каком языке уроки?', 'Уроки на казахском языке. Интерфейс сайта можно переключить на русский.'], ['Нет нужной темы?', 'Напишите в WhatsApp — подготовим урок по этой теме в первую очередь. Новые уроки добавляются каждую неделю.']],
+    ctaH: 'Готовы к завтрашнему уроку?', ctaP: 'Зарегистрируйтесь — 3 дня все уроки бесплатно.', ctaB: 'Начать бесплатно' }
+};
 function vHome() {
-  const x = t(), h = HOME[L]; const prim = SUBJ.filter(s => s[5] <= 4), mid = SUBJ.filter(s => s[6] >= 5);
-  return `<section class="hero2">${scene}<div class="txt"><h1>${x.h1}</h1><p>${x.hp}</p><div class="row">${PROFILE ? '' : `<a class="btn sun" href="#reg">${x.start}</a>`}<a class="btn ghost" href="#l-m5-1">${x.try}</a></div></div>
-  <div class="board" aria-hidden="true"><div class="tabsm">${x.tabs.map((y, i) => `<span class="${i ? '' : 'on'}">${y}</span>`).join('')}</div><b>Сан сәулесі</b>${ray}<span style="font-size:13px;color:#cfe7da">Математика · 5 сынып · 1 тоқсан</span></div></section>
-  <div class="stats">${h.stats.map(z => `<div><b>${z[0]}</b><span>${z[1]}</span></div>`).join('')}</div>
-  <div class="grp"><h2>${x.prim}</h2><span>1–4</span></div><div class="subj">${prim.map(subjCard).join('')}</div>
-  <div class="grp"><h2>${x.mid}</h2><span>5–11</span></div><div class="subj">${mid.map(subjCard).join('')}</div>
-  <h2 class="sec">${h.whyH}</h2><div class="why">${h.why.map(z => `<div><i style="background:${z[0]}1f;color:${z[0]};font-size:22px">${z[1]}</i><b>${z[2]}</b><p>${z[3]}</p></div>`).join('')}</div>
-  <h2 class="sec">${h.howH}</h2><div class="steps3">${h.how.map(z => `<div><b>${z[0]}</b><p>${z[1]}</p></div>`).join('')}</div>
-  ${PROFILE ? '' : `<div class="cta"><div><h2>${h.ctaH}</h2><p>${h.ctaP}</p></div><a class="btn sun big" href="#reg">${h.ctaB}</a></div>`}${foot()}`;
+  const x = t(), h = H2[L]; const prim = SUBJ.filter(s => s[5] <= 4), mid = SUBJ.filter(s => s[6] >= 5);
+  const free = LESSONS.filter(l => l.free), paid = LESSONS.filter(l => !l.free).slice(0, 8 - Math.min(free.length, 8));
+  const ny = LESSONS.find(l => l.id === 't2-2-ny') || free[0];
+  return `<section class="hero3"><img class="bg" src="${IMG}hero.webp" alt="${L === 'kk' ? 'Мұғалім смартбордта сабақ жүргізіп тұр' : 'Учительница ведёт урок у смартборда'}" fetchpriority="high"><div class="txt"><h1>${h.h1}</h1><p>${x.hp}</p><div class="row">${PROFILE ? '' : `<a class="btn sun big" href="#reg">${x.start}</a>`}<a class="btn glass big" href="#l-m5-1">▶ ${x.try}</a></div><div class="chips">${h.chips.map(c => `<span>${c}</span>`).join('')}</div></div></section>
+  <section class="blk"><div class="hd"><h2>${h.fmtH}</h2><p>${h.fmtP}</p></div><div class="fmt">${h.fmt.map((f, i) => `<figure class="${i === 0 ? 'wide' : ''}"><img src="${IMG}${f[0]}.webp" alt="${esc(f[1])}" loading="lazy"><figcaption><b>${f[1]}</b><span>${f[2]}</span></figcaption></figure>`).join('')}</div></section>
+  <section class="blk"><div class="hd"><h2>${h.subjH}</h2></div><div class="grp"><h3>${x.prim}</h3><span>1–4</span></div><div class="subj">${prim.map(subjCard).join('')}</div>
+  <div class="grp"><h3>${x.mid}</h3><span>5–11</span></div><div class="subj">${mid.map(subjCard).join('')}</div></section>
+  <section class="blk bef"><h2>${h.befH}</h2><div class="two">${h.bef.map((z, i) => `<div class="bc ${i ? 'now' : ''}"><img src="${IMG}${z[0]}.webp" alt="" loading="lazy"><div><em>${z[1]}</em><p>${z[2]}</p></div></div>`).join('')}</div></section>
+  ${free.length + paid.length ? `<section class="blk"><div class="hd"><h2>${h.freeH}</h2><p>${h.freeP}</p></div><div class="lcs">${[...free, ...paid].slice(0, 8).map(lessonCard).join('')}</div></section>` : ''}
+  <section class="blk hol"><img src="${IMG}holiday.webp" alt="" loading="lazy"><div class="txt"><h2>${h.holH}</h2><p>${h.holP}</p>${ny ? `<a class="btn sun big" href="#l-${ny.id}">${h.holB}</a>` : ''}</div></section>
+  <section class="blk"><div class="hd"><h2>${h.prH}</h2><p>${h.prP}</p></div><div class="pls">${C.PLANS.map((p, i) => `<a class="pl ${p.hit ? 'hit' : ''}" href="#pricing">${p.hit ? `<em>${x.hit}</em>` : ''}<span>${h.month[i] || p.months}</span><b>${fmt(p.price)} ₸</b><small>${fmt(Math.round(p.price / p.months))} ₸ / ${x.perMonth}</small></a>`).join('')}</div></section>
+  <section class="blk"><div class="hd"><h2>${h.faqH}</h2></div><div class="faq">${h.faq.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></section>
+  ${PROFILE ? '' : `<section class="cta2"><img src="${IMG}newyear.webp" alt="" loading="lazy"><div class="txt"><h2>${h.ctaH}</h2><p>${h.ctaP}</p><a class="btn sun big" href="#reg">${h.ctaB}</a></div></section>`}${foot()}`;
 }
 function vSubject(id) {
   const x = t(), s = sub(id); if (!s) return vHome();
   const gs = []; for (let g = s[5]; g <= s[6]; g++) gs.push(g);
-  return `<div class="crumbs"><a href="#home">${x.subjects}</a>›<span>${esc(sname(s))}</span></div><h1 class="t">${esc(sname(s))}</h1>
+  return `<div class="crumbs"><a href="#home">${x.subjects}</a>›<span>${esc(sname(s))}</span></div><div class="sban" style="--c:${s[3]}"><div><h1 class="t">${esc(sname(s))}</h1><p>${s[5] === s[6] ? s[5] : s[5] + '–' + s[6]} ${x.grade} · ${cnt(id)} ${x.les}</p></div><img src="${IMG}s/${id}.webp" alt="" onerror="this.remove()"></div>
   <div class="grades">${gs.map(g => `<div class="gcard"><h3>${g} ${x.grade}</h3><div class="qs">${[1, 2, 3, 4].map(q => { const n = LESSONS.filter(l => l.s === id && l.g === g && l.q === q).length; return `<a class="${n ? 'has' : ''}" href="#q-${id}-${g}-${q}">${x.qs[q - 1]}<small>${n ? n + ' ' + x.les : x.none}</small></a>` }).join('')}</div></div>`).join('')}</div>${foot()}`;
 }
 function vQuarter(id, g, q) {
@@ -160,7 +186,7 @@ function vQuarter(id, g, q) {
   const ls = LESSONS.filter(l => l.s === id && l.g === g && l.q === q).sort((a, b) => a.n - b.n);
   return `<div class="crumbs"><a href="#home">${x.subjects}</a>›<a href="#s-${id}">${esc(sname(s))}</a>›<span>${g} ${x.grade}, ${x.qs[q - 1]}</span></div>
   <h1 class="t">${esc(sname(s))}, ${g} ${x.grade}, ${x.qs[q - 1]}</h1>
-  ${ls.length ? `<div class="lessons">${ls.map(l => `<a class="lrow" href="#l-${l.id}"><span class="num">${l.n}</span><span class="tt"><b>${x.lesN} ${l.n}. ${esc(lt(l))}</b><small>${l.minutes} ${x.minutes} · ${x.tabs.join(' · ')}</small></span><span class="badge ${l.free ? 'free' : 'lk'}">${l.free ? x.free : x.locked}</span></a>`).join('')}</div>`
+  ${ls.length ? `<div class="lessons">${ls.map(l => `<a class="lrow" href="#l-${l.id}"><span class="th" style="--c:${s[3]}"><img src="${IMG}s/${id}.webp" alt="" loading="lazy" onerror="this.remove()"><i>${l.n}</i></span><span class="tt"><b>${x.lesN} ${l.n}. ${esc(lt(l))}</b><small>${l.minutes} ${x.minutes} · ${x.tabs.join(' · ')}</small></span><span class="badge ${l.free ? 'free' : 'lk'}">${l.free ? x.free : x.locked}</span></a>`).join('')}</div>`
       : `<div class="empty"><h3>${x.soonH}</h3><p class="sub" style="margin:0 auto 16px">${x.soonP}</p><a class="btn wa" href="${waLink(x.topic + ' ' + sname(s) + ', ' + g + ' ' + x.grade + ', ' + x.qs[q - 1])}">${x.ask}</a></div>`}${foot()}`;
 }
 async function vLesson(id) {
@@ -170,10 +196,10 @@ async function vLesson(id) {
   const n = content ? [content.slides.length, content.quiz.length, content.sheet.length, '', ''] : ['', '', '', '', ''];
   const sl = content ? content.slides : null;
   return `<div class="crumbs"><a href="#home">${x.subjects}</a>›<a href="#s-${l.s}">${esc(sname(s))}</a>›<a href="#q-${l.s}-${l.g}-${l.q}">${l.g} ${x.grade}, ${x.qs[l.q - 1]}</a>›<span>${x.lesN} ${l.n}</span></div>
-  <div class="meta1">${x.lesN} ${l.n} · ${l.minutes} ${x.minutes} · ${l.free ? x.free : x.locked}</div>
+  <div class="lhero" style="--c:${s[3]}"><div class="txt"><div class="meta1">${esc(sname(s))} · ${l.g} ${x.grade} · ${x.lesN} ${l.n} · ${l.minutes} ${x.minutes} · ${l.free ? x.free : x.locked}</div>
   <h1 class="t">${esc(lt(l))}</h1>
   <div class="goals"><b style="background:none;color:var(--mut);padding:0">${x.goalsH}:</b><span>${esc(l.goal)}</span></div>
-  <button class="btn blue big" data-run="0">▶ ${x.run}</button><p class="sub" style="margin-top:10px">${x.runNote}</p>
+  <button class="btn blue big" data-run="0">▶ ${x.run}</button><p class="sub" style="margin:10px 0 0">${x.runNote}</p></div><img src="${IMG}s/${l.s}.webp" alt="" onerror="this.remove()"></div>
   <h2 style="font-size:24px;margin-top:22px">${x.inside}</h2>
   <div class="mats">${x.mats.map((m, i) => `<div class="mat"><div class="ico" style="background:${['#dff1fa', '#fff1c7', '#fde7d6', '#d8f3e3', '#e3e9ff'][i]};color:${['#0a5f86', '#6b4e00', '#8a3d0a', '#115c33', '#2b3a9e'][i]}">${m[0]}</div><div class="tx"><b>${m[1]}</b><small>${n[i] ? n[i] + ' ' : ''}${m[2]}</small>${i === 0 && sl ? `<div class="outline">${sl.map(z => `<div>${esc(z.h)}</div>`).join('')}</div>` : ''}</div><button class="btn ghost" data-run="${i}">${x.open}</button></div>`).join('')}</div>${foot()}`;
 }
