@@ -112,13 +112,42 @@ const cnt = id => LESSONS.filter(l => l.s === id).length;
 // ---------- views ----------
 const ray = `<svg viewBox="0 0 640 90" aria-label="Сан сәулесі"><line x1="20" y1="45" x2="620" y2="45" stroke="#fff" stroke-width="4"/><polygon points="620,35 638,45 620,55" fill="#fff"/>${[...Array(11)].map((_, i) => `<line x1="${30 + i * 56}" y1="33" x2="${30 + i * 56}" y2="57" stroke="#fff" stroke-width="3"/><text x="${30 + i * 56}" y="84" fill="${[3, 7].includes(i) ? '#ffc21a' : '#fff'}" font-size="22" font-weight="700" text-anchor="middle" font-family="Onest">${i}</text>`).join('')}<circle cx="198" cy="45" r="9" fill="#ffc21a"/><circle cx="422" cy="45" r="9" fill="#ffc21a"/></svg>`;
 const foot = () => `<footer><span>${t().footer}</span><a href="#oferta">${t().oferta}</a><a href="#refund">${t().refund}</a><a href="#privacy">${t().privacy}</a><span>WhatsApp: +${C.WA}</span></footer>`;
-const subjCard = s => `<a href="#s-${s[0]}"><span class="ic" style="background:${s[3]}">${esc(s[4])}</span><span><b>${esc(sname(s))}</b><small>${s[5] === s[6] ? s[5] : s[5] + '–' + s[6]} ${t().grade}</small></span>${cnt(s[0]) ? `<span class="cnt">${cnt(s[0])}</span>` : ''}</a>`;
+const scene = `<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="sg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6c9"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfe3"/><stop offset="1" stop-color="#c9e4ef"/></linearGradient>
+<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d37a"/><stop offset="1" stop-color="#e7b955"/></linearGradient>
+<linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c060"/><stop offset="1" stop-color="#d9a441"/></linearGradient></defs>
+<circle cx="980" cy="120" r="150" fill="url(#sg)"/><circle cx="980" cy="120" r="58" fill="#ffc21a"/>
+<g fill="#ffffff" opacity=".9"><ellipse cx="200" cy="90" rx="70" ry="22"/><ellipse cx="250" cy="78" rx="46" ry="24"/><ellipse cx="660" cy="60" rx="60" ry="18"/><ellipse cx="700" cy="50" rx="38" ry="20"/></g>
+<path d="M0 330 L120 250 L210 300 L330 200 L450 290 L560 230 L700 300 L820 220 L940 290 L1060 240 L1200 300 L1200 340 L0 340Z" fill="url(#m1)"/>
+<path d="M330 200 L360 220 L345 222 L330 212 L312 226 L300 222Z M820 220 L846 238 L832 240 L820 232 L806 242 L796 238Z" fill="#fff" opacity=".85"/>
+<path d="M0 340 C200 300 380 350 600 326 C820 302 1000 345 1200 322 L1200 560 L0 560Z" fill="url(#h1)"/>
+<path d="M0 420 C260 380 520 440 760 410 C960 386 1080 420 1200 404 L1200 560 L0 560Z" fill="url(#h2)"/>
+<g transform="translate(560 424) scale(.9)"><ellipse cx="60" cy="58" rx="74" ry="9" fill="#b98a33" opacity=".45"/><path d="M0 56 L0 22 Q60 -12 120 22 L120 56Z" fill="#fbf6ea"/><path d="M0 22 Q60 -12 120 22" fill="none" stroke="#c0392b" stroke-width="5"/><path d="M8 30 H112" stroke="#c0392b" stroke-width="3" stroke-dasharray="8 6"/><rect x="48" y="28" width="24" height="28" rx="3" fill="#c0392b"/><path d="M60 -2 L60 6" stroke="#8a5a2b" stroke-width="4"/></g>
+<g transform="translate(760 470) scale(1.3)" fill="#6b4a2b"><path d="M0 20 q6 -14 22 -12 l18 0 q8 -10 14 -2 l-4 4 q-4 6 -10 8 l0 22 -4 0 -2 -16 -16 0 -2 16 -4 0 0 -18 q-8 0 -12 -2z"/></g>
+</svg>`;
+const IC = { math: '∑', algebra: 'x²', geom: '△', kaz: 'Ә', kazlit: 'Қ', read: '📖', sauat: 'Аә', rus: 'Ру', ruslit: 'Лит', eng: 'En', dunie: '🌍', zharat: '🌱', bio: '🧬', chem: '⚗', phys: '⚡', geo: '🗺', histkz: '🏛', histw: '🏺', law: '§', inf: '‹/›', cifr: '💻', music: '♪', art: '✂', pe: '⚽', tarbie: '⭐' };
+const subjCard = s => `<a href="#s-${s[0]}"><span class="ic" style="background:${s[3]}1f;color:${s[3]}">${IC[s[0]] || esc(s[4])}</span><span><b>${esc(sname(s))}</b><small>${s[5] === s[6] ? s[5] : s[5] + '–' + s[6]} ${t().grade}</small></span>${cnt(s[0]) ? `<span class="cnt">${cnt(s[0])}</span>` : ''}</a>`;
+const HOME = {
+  kk: { stats: [['25', 'пән'], ['1–11', 'сынып'], ['3 күн', 'тегін, тіркелгенде'], ['ҚАЗ · РУС', 'интерфейс']],
+    whyH: 'Неліктен TASKYNOV', why: [['#0a86b8', '▶', 'Үш басуда дайын сабақ', 'Пән → сынып → тоқсан. Сабақ бірден толық экранда ашылады.'], ['#1f9d55', '✓', 'Тест бірден тексеріледі', 'Оқушылар жауап береді, нәтиже сол сәтте көрінеді.'], ['#e0782b', '🖨', 'Басып шығаруға дайын', 'Жұмыс парағы А4 форматта, бір батырмамен басылады.'], ['#c9a10f', '🎲', 'Сабақтағы ойындар', 'Жұптау, рет бойынша қою — бүкіл сыныппен смартбордта.']],
+    howH: 'Қалай жұмыс істейді', how: [['Тіркеліңіз', 'Телефон нөмірі мен құпиясөз — 3 күн толық қолжетімділік.'], ['Сабақты таңдаңыз', 'Пәнді, сыныпты, тоқсанды таңдап, «Сабақты бастау» басыңыз.'], ['Тарифті қосыңыз', 'Kaspi аударымы — және барлық сабақтар ашық.']],
+    ctaH: 'Ертеңгі сабаққа дайынсыз ба?', ctaP: 'Тіркеліңіз — 3 күн барлық сабақтар тегін.', ctaB: 'Тегін бастау' },
+  ru: { stats: [['25', 'предметов'], ['1–11', 'классы'], ['3 дня', 'бесплатно после регистрации'], ['ҚАЗ · РУС', 'интерфейс']],
+    whyH: 'Почему TASKYNOV', why: [['#0a86b8', '▶', 'Готовый урок в три клика', 'Предмет → класс → четверть. Урок сразу открывается на весь экран.'], ['#1f9d55', '✓', 'Тест проверяется сразу', 'Ученики отвечают — результат виден в ту же секунду.'], ['#e0782b', '🖨', 'Готово к печати', 'Рабочий лист формата А4 печатается одной кнопкой.'], ['#c9a10f', '🎲', 'Игры на уроке', 'Найди пару, расставь по порядку — всем классом на смартборде.']],
+    howH: 'Как это работает', how: [['Зарегистрируйтесь', 'Телефон и пароль — 3 дня полного доступа.'], ['Выберите урок', 'Предмет, класс, четверть — и «Запустить урок».'], ['Подключите тариф', 'Перевод Kaspi — и все уроки открыты.']],
+    ctaH: 'Готовы к завтрашнему уроку?', ctaP: 'Зарегистрируйтесь — 3 дня все уроки бесплатно.', ctaB: 'Начать бесплатно' }
+};
 function vHome() {
-  const x = t(); const prim = SUBJ.filter(s => s[5] <= 4), mid = SUBJ.filter(s => s[6] >= 5);
-  return `<section class="hero"><div><h1>${x.h1}</h1><p>${x.hp}</p><div class="row">${PROFILE ? '' : `<a class="btn sun" href="#reg">${x.start}</a>`}<a class="btn ghost" style="color:#fff;border-color:#ffffff88" href="#l-m5-1">${x.try}</a></div></div>
-  <div class="mock" aria-hidden="true"><div class="bar">${x.tabs.map((y, i) => `<span class="${i ? '' : 'on'}">${y}</span>`).join('')}</div><div class="slide" style="width:100%;padding:16px;gap:6px;box-shadow:none"><b style="font:800 22px Geologica">Сан сәулесі</b>${ray}<span style="font-size:13px;opacity:.8">Математика · 5 сынып</span></div></div></section>
+  const x = t(), h = HOME[L]; const prim = SUBJ.filter(s => s[5] <= 4), mid = SUBJ.filter(s => s[6] >= 5);
+  return `<section class="hero2">${scene}<div class="txt"><h1>${x.h1}</h1><p>${x.hp}</p><div class="row">${PROFILE ? '' : `<a class="btn sun" href="#reg">${x.start}</a>`}<a class="btn ghost" href="#l-m5-1">${x.try}</a></div></div>
+  <div class="board" aria-hidden="true"><div class="tabsm">${x.tabs.map((y, i) => `<span class="${i ? '' : 'on'}">${y}</span>`).join('')}</div><b>Сан сәулесі</b>${ray}<span style="font-size:13px;color:#cfe7da">Математика · 5 сынып · 1 тоқсан</span></div></section>
+  <div class="stats">${h.stats.map(z => `<div><b>${z[0]}</b><span>${z[1]}</span></div>`).join('')}</div>
   <div class="grp"><h2>${x.prim}</h2><span>1–4</span></div><div class="subj">${prim.map(subjCard).join('')}</div>
-  <div class="grp"><h2>${x.mid}</h2><span>5–11</span></div><div class="subj">${mid.map(subjCard).join('')}</div>${foot()}`;
+  <div class="grp"><h2>${x.mid}</h2><span>5–11</span></div><div class="subj">${mid.map(subjCard).join('')}</div>
+  <h2 class="sec">${h.whyH}</h2><div class="why">${h.why.map(z => `<div><i style="background:${z[0]}1f;color:${z[0]};font-size:22px">${z[1]}</i><b>${z[2]}</b><p>${z[3]}</p></div>`).join('')}</div>
+  <h2 class="sec">${h.howH}</h2><div class="steps3">${h.how.map(z => `<div><b>${z[0]}</b><p>${z[1]}</p></div>`).join('')}</div>
+  ${PROFILE ? '' : `<div class="cta"><div><h2>${h.ctaH}</h2><p>${h.ctaP}</p></div><a class="btn sun big" href="#reg">${h.ctaB}</a></div>`}${foot()}`;
 }
 function vSubject(id) {
   const x = t(), s = sub(id); if (!s) return vHome();
