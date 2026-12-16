@@ -246,3 +246,59 @@ h2.sec{font-size:clamp(26px,3vw,34px);margin:38px 0 4px}
 .lhero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;background:color-mix(in srgb,var(--c) 12%,var(--card));border-radius:26px;padding:clamp(18px,3vw,32px);margin-bottom:10px}
 .lhero img{width:clamp(140px,22vw,260px);aspect-ratio:1;object-fit:cover;border-radius:22px;box-shadow:var(--sh)}
 @media(max-width:700px){.lhero{grid-template-columns:1fr}.lhero img{order:-1;width:100%;aspect-ratio:16/9}}
+
+/* ---------- lesson v2: visuals, quiz one-by-one, games, worksheet ---------- */
+.vis{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.6vw,22px);margin:4px 0}
+.vis i{font-style:normal;line-height:1;font-size:clamp(22px,3.2vw,46px);filter:drop-shadow(0 3px 4px #0004)}
+.vis.groups .plate{display:grid;grid-template-columns:repeat(var(--pc,3),auto);gap:2px 4px;padding:clamp(8px,1.2vw,16px);border-radius:999px;background:radial-gradient(circle at 50% 40%,#fff,#e9f1f5);box-shadow:inset 0 -6px 0 #cfdde4,0 8px 18px #0003;min-width:clamp(70px,9vw,130px);min-height:clamp(70px,9vw,130px);place-content:center}
+.vis.groups .plate:has(i:nth-child(2)){--pc:2}.vis.groups .plate:has(i:nth-child(5)){--pc:3}.vis.groups .plate:has(i:nth-child(7)){--pc:3}
+.vis.arr{display:grid;grid-template-columns:repeat(var(--c),auto);gap:clamp(4px,.8vw,10px);justify-content:center;background:#ffffff14;border-radius:18px;padding:clamp(8px,1.4vw,18px);margin:4px auto;width:max-content;max-width:100%}
+.vis.eq{font:800 clamp(28px,5.2vw,72px)/1.1 Geologica,sans-serif;gap:.25em;align-items:baseline}
+.vis.eq .e0{color:#fff}.vis.eq .e1{color:var(--sun)}.vis.eq .e2{color:#7ff0b4}.vis.eq .e3{color:#ffb4a8}
+.vis.parts{align-items:flex-start;gap:clamp(8px,2vw,26px)}
+.vis.parts>div{display:flex;flex-direction:column;align-items:center;gap:8px;background:#ffffff18;border-radius:18px;padding:clamp(8px,1.4vw,16px) clamp(12px,2vw,24px)}
+.vis.parts b{font:800 clamp(36px,6vw,84px)/1 Geologica,sans-serif;color:var(--sun)}.vis.parts .r b{color:#7ff0b4}
+.vis.parts small{font-size:clamp(13px,1.6vw,21px);color:#eef8fc;font-weight:600;text-align:center;max-width:12em}
+.vis.parts em{font:800 clamp(36px,6vw,84px)/1.15 Geologica,sans-serif;font-style:normal}
+.vis.light{flex-direction:column;align-items:flex-start;gap:10px}.vis.light div{display:flex;align-items:center;gap:14px;font-size:clamp(16px,2.2vw,28px);font-weight:600}.vis.light span{width:clamp(26px,3vw,40px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 18px currentColor}
+.vis.sm i{font-size:clamp(18px,2.4vw,30px)}.vis.sm .plate{min-width:64px;min-height:64px;padding:8px}
+.vis.xs{gap:6px}.vis.xs i{font-size:20px;filter:none}.vis.xs .plate{min-width:0;min-height:0;padding:6px 8px;box-shadow:none;border:1.5px solid #999;background:#fff}
+.slide.hasvis{justify-content:flex-start;padding-top:clamp(14px,3vw,40px)}
+.slide .stag{align-self:flex-start;background:var(--sun);color:#1b1400;font:800 clamp(11px,1.3vw,16px) Geologica,sans-serif;border-radius:999px;padding:4px 12px;text-transform:uppercase;letter-spacing:.05em}
+.slide .ask{margin-top:auto;background:#00000030;border-radius:16px;padding:clamp(10px,1.6vw,18px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.slide .ask b{font-size:clamp(15px,2vw,26px)}.slide .ask .btn{min-height:44px}
+.slide .ans{font:800 clamp(16px,2.4vw,32px) Geologica,sans-serif;color:#7ff0b4;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.slide.k-pause{background:linear-gradient(150deg,#1f9d55,#0a86b8)}.slide.k-think{background:linear-gradient(150deg,#5b3cc4,#0a5f86)}.slide.k-sum{background:linear-gradient(150deg,#b8540a,#d99a1a)}
+.qone .q{background:#ffffff12;border-radius:20px;padding:clamp(14px,3vw,30px);display:flex;flex-direction:column;gap:14px}
+.qone .q small{opacity:.7;font-weight:600}.qone .q>b{font-size:clamp(20px,2.8vw,34px);line-height:1.25}
+.qone .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.qone .opts button{min-height:clamp(56px,7vw,80px);font-size:clamp(17px,2.1vw,26px);display:flex;align-items:center;gap:12px}
+.opts .lt{flex:none;width:34px;height:34px;border-radius:50%;background:#ffffff22;display:grid;place-content:center;font:800 16px Geologica,sans-serif}
+.qprog{display:flex;gap:6px;margin-bottom:12px}.qprog span{flex:1;height:8px;border-radius:9px;background:#ffffff25}.qprog .cur{background:var(--sun)}.qprog .ok{background:#1f9d55}.qprog .no{background:#d64545}
+.why{border-radius:14px;padding:12px 16px;font-size:clamp(15px,1.8vw,21px);animation:pop .3s ease}.why.ok{background:#1f9d5533}.why.no{background:#ffc21a26}
+.qend{text-align:center}.stars{font-size:clamp(46px,8vw,96px);text-align:center;font-weight:800;font-family:Geologica,sans-serif;color:var(--sun)}
+.qend .rev{text-align:left;display:grid;gap:6px;margin:14px 0}.qend .rev div{background:#ffffff10;border-radius:10px;padding:8px 12px;border-left:5px solid #1f9d55}.qend .rev .no{border-color:#d64545}
+.gsw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}.gsw button{min-height:42px;border-radius:999px;border:2px solid #ffffff44;background:transparent;color:#fff;font:700 15px Onest,sans-serif;padding:0 16px;cursor:pointer}.gsw button.on{background:#fff;color:#06283a;border-color:#fff}
+.tfc{font:800 clamp(28px,5vw,64px)/1.2 Geologica,sans-serif;text-align:center;background:#ffffff12;border-radius:22px;padding:clamp(20px,4vw,50px) 14px;margin:10px 0 16px;border:4px solid transparent;transition:.2s}
+.tfc.ok{border-color:#1f9d55;background:#1f9d5530}.tfc.no{border-color:#d64545;background:#d6454530}
+.tfb{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tfb button{min-height:clamp(70px,9vw,110px);border-radius:20px;border:0;font:800 clamp(20px,3vw,36px) Geologica,sans-serif;color:#fff;cursor:pointer}.tfb .t{background:#1f9d55}.tfb .f{background:#d64545}.tfb button:disabled{opacity:.45}
+.gsc{text-align:center;opacity:.8;margin-top:10px;font-weight:600}
+.race .rp{text-align:center;font-size:20px;opacity:.9}.rtop{display:flex;justify-content:space-between;font:800 clamp(24px,3.4vw,40px) Geologica,sans-serif;margin-bottom:6px}
+.rq{text-align:center;font:800 clamp(40px,7vw,90px) Geologica,sans-serif;color:var(--sun);margin:8px 0}
+.ropts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.ropts button{min-height:clamp(70px,10vw,120px);border-radius:20px;border:3px solid #ffffff44;background:#ffffff14;color:#fff;font:800 clamp(30px,5vw,60px) Geologica,sans-serif;cursor:pointer}
+.vid{display:flex;justify-content:center}.vid video{max-width:100%;max-height:calc(100vh - 150px);border-radius:16px;background:#000}
+.sheet.v2{font-size:16px}.sheet.v2 .tasks{display:grid;gap:16px}
+.tk{border:1.5px solid #222;border-radius:12px;padding:12px 14px;break-inside:avoid}.tk.star{border-style:dashed}
+.tk h4{margin:0 0 10px;font:700 17px Onest,sans-serif;display:flex;gap:10px;align-items:baseline}.tk h4 span{flex:none;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:grid;place-content:center;font-size:14px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.pc{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wr{font:600 18px Onest,sans-serif;white-space:nowrap}.wr u{display:inline-block;width:34px;border-bottom:1.5px solid #222;text-decoration:none;height:22px}
+.fills{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font:600 20px Onest,sans-serif}.bx{display:inline-block;width:30px;height:30px;border:1.5px solid #222;border-radius:4px;vertical-align:middle;margin:0 3px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 80px;font:600 19px Onest,sans-serif}.match>div{display:grid;gap:12px}.match span{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid #222;border-radius:10px;padding:8px 12px}.match>div:last-child span{justify-content:flex-start}.match i{width:12px;height:12px;border-radius:50%;background:#111;flex:none}
+.draws{display:grid;grid-template-columns:1fr 1fr;gap:14px}.draws>div{display:flex;flex-direction:column;gap:6px}.draws b{font:800 22px Geologica,sans-serif}.dbox{display:block;height:120px;border:1.5px dashed #888;border-radius:10px}
+.tk .txt p{margin:0 0 6px}.key{margin-top:16px;font-size:15px;color:#333}.key summary{cursor:pointer;font-weight:700}
+@media print{.key{display:none}.tk{border-color:#000}}
+.slide .vis{margin:auto 0}.slide .vis i{font-size:clamp(30px,5.4vw,78px)}
+.slide .vis.groups .plate{min-width:clamp(90px,13vw,200px);min-height:clamp(90px,13vw,200px);padding:clamp(10px,1.6vw,22px)}
+.slide .vis.arr{gap:clamp(6px,1.2vw,16px);padding:clamp(10px,2vw,26px)}
+.slide.hasvis h2{margin-bottom:0}

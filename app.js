@@ -94,7 +94,7 @@ async function loadContent(id) {
   SEED = SEED || await fetch('seed.json').then(r => r.json());
   const l = SEED.find(x => x.id === id);
   if (!l || !l.free) return null;
-  return (contentCache[id] = { slides: l.slides, quiz: l.quiz, sheet: l.sheet, game: l.game, board: l.board });
+  return (contentCache[id] = { slides: l.slides, quiz: l.quiz, sheet: l.sheet, sheet2: l.sheet2, key: l.key, game: l.game, games: l.games, board: l.board, video: l.video, poster: l.poster });
 }
 async function loadProfile() {
   PROFILE = null;
@@ -265,7 +265,7 @@ async function openPlayer(id, tab) {
 function closePlayer() { P = null; $('player').innerHTML = ''; document.body.style.overflow = ''; }
 function drawPlayer() {
   const x = t(); if (!P) return;
-  $('player').innerHTML = `<div class="player" id="pl"><div class="pbar"><span class="ttl">${esc(lt(P.l))}</span><div class="tabs" role="tablist">${x.tabs.map((y, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === P.tab}">${y}</button>`).join('')}</div><button class="x" id="pFull" title="Fullscreen">⛶</button><button class="x" id="pX" aria-label="${x.close}">✕</button></div><div class="body" id="pb"></div></div>`;
+  $('player').innerHTML = `<div class="player" id="pl"><div class="pbar"><span class="ttl">${esc(lt(P.l))}</span><div class="tabs" role="tablist">${(P.c.video ? [...x.tabs, L === 'kk' ? '▶ Видео' : '▶ Видео'] : x.tabs).map((y, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === P.tab}">${y}</button>`).join('')}</div><button class="x" id="pFull" title="Fullscreen">⛶</button><button class="x" id="pX" aria-label="${x.close}">✕</button></div><div class="body" id="pb"></div></div>`;
   $('pX').onclick = closePlayer;
   $('pFull').onclick = () => { const e = $('pl'); try { document.fullscreenElement ? document.exitFullscreen() : (e.requestFullscreen || e.webkitRequestFullscreen).call(e) } catch (_) { } };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { P.tab = +b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(z => z.setAttribute('aria-selected', z === b)); stage(); });
@@ -273,39 +273,102 @@ function drawPlayer() {
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } if (a.length > 1 && a.every((v, i) => v === i)) [a[0], a[1]] = [a[1], a[0]]; return a }
 function shake(b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake') }
+// ---------- visuals (code-drawn pictures for lessons) ----------
+function vis(v, sz) {
+  if (!v) return '';
+  const E = z => `<i>${esc(z)}</i>`, cls = 'vis' + (sz ? ' ' + sz : '');
+  if (v.t === 'groups') return `<div class="${cls} groups">${Array.from({ length: v.n }, () => `<span class="plate">${Array.from({ length: v.k }, () => E(v.e)).join('')}</span>`).join('')}</div>`;
+  if (v.t === 'array') return `<div class="${cls} arr" style="--c:${v.c}">${Array.from({ length: v.r * v.c }, () => E(v.e)).join('')}</div>`;
+  if (v.t === 'eq') return `<div class="${cls} eq">${v.s.split('|').map((z, i) => `<span class="e${i}">${esc(z)}</span>`).join('')}</div>`;
+  if (v.t === 'parts') return `<div class="${cls} parts"><div><b>${v.a}</b><small>${esc(v.la)}</small></div><em>·</em><div><b>${v.b}</b><small>${esc(v.lb)}</small></div><em>=</em><div class="r"><b>${v.c}</b><small>${esc(v.lc)}</small></div></div>`;
+  if (v.t === 'light') return `<div class="${cls} light">${v.items.map(z => `<div><span style="background:${z[0]}"></span>${esc(z[1])}</div>`).join('')}</div>`;
+  return '';
+}
+const QV = q => Array.isArray(q) ? { q: q[0], o: q[1], a: q[2] } : q;
+function gamesOf(c) { return c.games || (c.game ? [c.game] : []) }
 function stage() {
-  const st = $('pb'), x = t(), c = P.c;
+  const st = $('pb'), x = t(), c = P.c, kk = L === 'kk';
   if (P.tab === 0) {
-    const s = c.slides[P.si];
-    st.innerHTML = `<div class="slide${s.cover ? ' cover' : ''}">${s.icon ? `<span class="sicon" aria-hidden="true">${esc(s.icon)}</span>` : ''}<h2>${esc(s.h)}</h2>${s.big ? `<div class="big">${esc(s.big)}</div>` : ''}${s.ray ? ray : ''}${s.p.map(z => `<p>${esc(z)}</p>`).join('')}<span class="pg">${P.si + 1} / ${c.slides.length}</span><span class="prog" style="width:${(P.si + 1) / c.slides.length * 100}%"></span></div><div class="ctrl"><button class="btn ghost" id="sp" ${P.si ? '' : 'disabled'}>← ${x.prev}</button><button class="btn sun" id="sn" ${P.si < c.slides.length - 1 ? '' : 'disabled'}>${x.next} →</button></div>`;
+    const s = c.slides[P.si], rev = P.rev === P.si;
+    st.innerHTML = `<div class="slide${s.cover ? ' cover' : ''}${s.kind ? ' k-' + s.kind : ''}${s.vis ? ' hasvis' : ''}">${s.icon ? `<span class="sicon" aria-hidden="true">${esc(s.icon)}</span>` : ''}${s.tag ? `<span class="stag">${esc(s.tag)}</span>` : ''}<h2>${esc(s.h)}</h2>${s.big ? `<div class="big">${esc(s.big)}</div>` : ''}${vis(s.vis)}${(s.p || []).map(z => `<p>${esc(z)}</p>`).join('')}${s.ask ? `<div class="ask"><b>❓ ${esc(s.ask.q)}</b>${rev ? `<div class="ans">✅ ${esc(s.ask.a)}</div>` : `<button class="btn sun" id="rv">${kk ? 'Жауабын көрсету' : 'Показать ответ'}</button>`}</div>` : ''}<span class="pg">${P.si + 1} / ${c.slides.length}</span><span class="prog" style="width:${(P.si + 1) / c.slides.length * 100}%"></span></div><div class="ctrl"><button class="btn ghost" id="sp" ${P.si ? '' : 'disabled'}>← ${x.prev}</button><button class="btn sun" id="sn" ${P.si < c.slides.length - 1 ? '' : 'disabled'}>${x.next} →</button></div>`;
     $('sp').onclick = () => { P.si = Math.max(0, P.si - 1); stage() }; $('sn').onclick = () => { P.si = Math.min(c.slides.length - 1, P.si + 1); stage() };
+    if ($('rv')) $('rv').onclick = () => { P.rev = P.si; stage() };
   }
   if (P.tab === 1) {
-    const a = P.qa, right = c.quiz.filter((q, i) => a[i] === q[2]).length;
-    st.innerHTML = `<div class="quiz">${c.quiz.map((q, i) => `<div class="q"><b>${i + 1}. ${esc(q[0])}</b><div class="opts">${q[1].map((o, j) => { let k = ''; if (a[i] !== undefined) { if (j === q[2]) k = 'ok'; else if (j === a[i]) k = 'no' } return `<button data-q="${i}" data-o="${j}" class="${k}" ${a[i] !== undefined ? 'disabled' : ''}>${esc(o)}</button>` }).join('')}</div></div>`).join('')}<div class="score">${x.check}: ${right} / ${c.quiz.length}</div>${Object.keys(a).length ? `<div class="ctrl"><button class="btn ghost" id="qr">${x.retry}</button></div>` : ''}</div>`;
-    st.querySelectorAll('.opts button').forEach(b => b.onclick = () => { a[+b.dataset.q] = +b.dataset.o; stage() });
-    if ($('qr')) $('qr').onclick = () => { P.qa = {}; stage() };
+    const Q = c.quiz.map(QV), a = P.qa; P.qi = P.qi || 0;
+    const right = Q.filter((q, i) => a[i] === q.a).length;
+    if (P.qi >= Q.length) {
+      const pct = right / Q.length, stars = pct >= .9 ? 3 : pct >= .6 ? 2 : 1;
+      st.innerHTML = `<div class="quiz qend"><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="score">${x.check}: ${right} / ${Q.length}</div><div class="rev">${Q.map((q, i) => `<div class="${a[i] === q.a ? 'ok' : 'no'}">${i + 1}. ${esc(q.q)} — <b>${esc(q.o[q.a])}</b></div>`).join('')}</div><div class="ctrl"><button class="btn sun" id="qr">${x.retry}</button></div></div>`;
+      $('qr').onclick = () => { P.qa = {}; P.qi = 0; stage() };
+    } else {
+      const i = P.qi, q = Q[i], done = a[i] !== undefined;
+      st.innerHTML = `<div class="quiz qone"><div class="qprog">${Q.map((z, j) => `<span class="${a[j] === undefined ? (j === i ? 'cur' : '') : a[j] === Q[j].a ? 'ok' : 'no'}"></span>`).join('')}</div><div class="q"><small>${i + 1} / ${Q.length}</small><b>${esc(q.q)}</b>${vis(q.vis, 'sm')}<div class="opts">${q.o.map((o, j) => { let k = ''; if (done) { if (j === q.a) k = 'ok'; else if (j === a[i]) k = 'no' } return `<button data-o="${j}" class="${k}" ${done ? 'disabled' : ''}><span class="lt">${'ABCD'[j]}</span>${esc(o)}</button>` }).join('')}</div>${done && q.why ? `<div class="why ${a[i] === q.a ? 'ok' : 'no'}">${a[i] === q.a ? '✅' : '💡'} ${esc(q.why)}</div>` : ''}</div><div class="ctrl">${i ? `<button class="btn ghost" id="qp">← ${x.prev}</button>` : ''}${done ? `<button class="btn sun" id="qn">${i < Q.length - 1 ? x.next + ' →' : x.check}</button>` : ''}</div></div>`;
+      st.querySelectorAll('.opts button').forEach(b => b.onclick = () => { a[i] = +b.dataset.o; stage() });
+      if ($('qn')) $('qn').onclick = () => { P.qi++; stage() }; if ($('qp')) $('qp').onclick = () => { P.qi--; stage() };
+    }
   }
   if (P.tab === 2) {
-    st.innerHTML = `<div class="sheet"><h3>${x.sheetT}: ${esc(P.l.title)}</h3><div class="mt"><span>${x.name}: ____________________</span><span>${x.cls}: ______</span><span>${x.date}: ________</span></div><ol>${c.sheet.map(z => `<li>${esc(z)}<span class="ln"></span><span class="ln"></span></li>`).join('')}</ol></div><div class="ctrl"><button class="btn sun" id="prn">🖨 ${x.print}</button></div>`;
+    const head = `<h3>${x.sheetT}: ${esc(lt(P.l))}</h3><div class="mt"><span>${x.name}: ____________________</span><span>${x.cls}: ______</span><span>${x.date}: ________</span></div>`;
+    let body;
+    if (c.sheet2) {
+      const box = '<span class="bx"></span>';
+      body = `<div class="tasks">${c.sheet2.map((z, n) => {
+        let in_ = '';
+        if (z.k === 'pic') in_ = `<div class="pics">${z.items.map(v => `<div class="pc">${vis(v, 'xs')}<div class="wr">${Array.from({ length: v.n }, () => '<u></u>').join(' + ')} = <u></u></div><div class="wr">${'<u></u> · <u></u> = <u></u>'}</div></div>`).join('')}</div>`;
+        if (z.k === 'fill') in_ = `<div class="fills">${z.rows.map(r => `<div>${esc(r).replace(/□/g, box)}</div>`).join('')}</div>`;
+        if (z.k === 'match') in_ = `<div class="match"><div>${z.left.map(r => `<span>${esc(r)}<i></i></span>`).join('')}</div><div>${z.right.map(r => `<span><i></i>${esc(r)}</span>`).join('')}</div></div>`;
+        if (z.k === 'draw') in_ = `<div class="draws">${z.rows.map(r => `<div><b>${esc(r)}</b><span class="dbox"></span><div class="wr">= <u></u></div></div>`).join('')}</div>`;
+        if (z.k === 'text') in_ = `<div class="txt">${(z.p || []).map(r => `<p>${esc(r)}</p>`).join('')}${Array.from({ length: z.lines || 2 }, () => '<span class="ln"></span>').join('')}</div>`;
+        return `<section class="tk${z.star ? ' star' : ''}"><h4><span>${n + 1}</span>${z.star ? '⭐ ' : ''}${esc(z.h)}</h4>${in_}</section>`
+      }).join('')}</div>${c.key ? `<details class="key"><summary>${kk ? 'Мұғалімге: жауаптары' : 'Для учителя: ответы'}</summary><ol>${c.key.map(k => `<li>${esc(k)}</li>`).join('')}</ol></details>` : ''}`;
+    } else body = `<ol>${c.sheet.map(z => `<li>${esc(z)}<span class="ln"></span><span class="ln"></span></li>`).join('')}</ol>`;
+    st.innerHTML = `<div class="sheet${c.sheet2 ? ' v2' : ''}">${head}${body}</div><div class="ctrl"><button class="btn sun" id="prn">🖨 ${x.print}</button></div>`;
     $('prn').onclick = () => window.print();
   }
   if (P.tab === 3) {
-    const g = c.game, S = P.gs;
+    const G = gamesOf(c); P.gi = P.gi || 0; const g = G[P.gi], S = P.gs;
+    const sw = G.length > 1 ? `<div class="gsw">${G.map((z, i) => `<button data-g="${i}" class="${i === P.gi ? 'on' : ''}">${esc(z.name || z.h)}</button>`).join('')}</div>` : '';
+    const again = `<div class="ctrl"><button class="btn sun" id="ga">${x.again}</button></div>`;
     if (g.type === 'order') {
       S.ord = S.ord || shuffle(g.items.map((_, i) => i)); S.k = S.k || 0;
-      st.innerHTML = `<div class="game"><h2>${esc(g.h)}</h2><div class="pool">${S.ord.map(i => `<button data-i="${i}" class="${i < S.k ? 'done' : ''}">${esc(g.items[i])}</button>`).join('')}</div>${S.k >= g.items.length ? `<div class="score">${x.win}</div><div class="ctrl"><button class="btn sun" id="ga">${x.again}</button></div>` : ''}</div>`;
+      st.innerHTML = `${sw}<div class="game"><h2>${esc(g.h)}</h2><div class="pool">${S.ord.map(i => `<button data-i="${i}" class="${i < S.k ? 'done' : ''}">${esc(g.items[i])}</button>`).join('')}</div>${S.k >= g.items.length ? `<div class="score">${x.win}</div>${again}` : ''}</div>`;
       st.querySelectorAll('.pool button').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i < S.k) return; if (i === S.k) { S.k++; stage() } else shake(b) });
     }
     if (g.type === 'pairs') {
       S.r = S.r || shuffle(g.right.map((_, i) => i)); S.ok = S.ok || [];
-      st.innerHTML = `<div class="game"><h2>${esc(g.h)}</h2><div class="pairs"><div class="col">${g.left.map((z, i) => `<button data-l="${i}" class="${S.ok.includes(i) ? 'done' : S.sl === i ? 'sel' : ''}">${esc(z)}</button>`).join('')}</div><div class="col">${S.r.map(i => `<button data-r="${i}" class="${S.ok.includes(i) ? 'done' : ''}">${esc(g.right[i])}</button>`).join('')}</div></div>${S.ok.length === g.left.length ? `<div class="score">${x.win}</div><div class="ctrl"><button class="btn sun" id="ga">${x.again}</button></div>` : ''}</div>`;
+      st.innerHTML = `${sw}<div class="game"><h2>${esc(g.h)}</h2><div class="pairs"><div class="col">${g.left.map((z, i) => `<button data-l="${i}" class="${S.ok.includes(i) ? 'done' : S.sl === i ? 'sel' : ''}">${esc(z)}</button>`).join('')}</div><div class="col">${S.r.map(i => `<button data-r="${i}" class="${S.ok.includes(i) ? 'done' : ''}">${esc(g.right[i])}</button>`).join('')}</div></div>${S.ok.length === g.left.length ? `<div class="score">${x.win}</div>${again}` : ''}</div>`;
       st.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const i = +b.dataset.l; if (S.ok.includes(i)) return; S.sl = i; stage() });
       st.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const i = +b.dataset.r; if (S.ok.includes(i) || S.sl === undefined) return; if (i === S.sl) { S.ok.push(i); S.sl = undefined; stage() } else shake(b) });
     }
-    if ($('ga')) $('ga').onclick = () => { P.gs = {}; stage() };
+    if (g.type === 'tf') {
+      S.ord = S.ord || shuffle(g.items.map((_, i) => i)); S.i = S.i || 0; S.sc = S.sc || 0;
+      if (S.i >= g.items.length) st.innerHTML = `${sw}<div class="game"><h2>${esc(g.h)}</h2><div class="stars">${S.sc}/${g.items.length}</div><div class="score">${S.sc === g.items.length ? x.win : (kk ? 'Жақсы! Тағы байқап көр' : 'Хорошо! Попробуй ещё')}</div>${again}</div>`;
+      else {
+        const it = g.items[S.ord[S.i]], res = S.last;
+        st.innerHTML = `${sw}<div class="game tf"><h2>${esc(g.h)}</h2><div class="tfc ${res === undefined ? '' : res ? 'ok' : 'no'}">${esc(it[0])}</div><div class="tfb"><button class="t" data-v="1" ${res !== undefined ? 'disabled' : ''}>✔ ${kk ? 'ШЫН' : 'ВЕРНО'}</button><button class="f" data-v="0" ${res !== undefined ? 'disabled' : ''}>✘ ${kk ? 'ЖАЛҒАН' : 'НЕВЕРНО'}</button></div>${res !== undefined ? `<div class="why ${res ? 'ok' : 'no'}">${res ? '✅' : '💡'} ${esc(it[2] || '')}</div><div class="ctrl"><button class="btn sun" id="tn">${x.next} →</button></div>` : ''}<div class="gsc">${S.i + 1} / ${g.items.length} · ⭐ ${S.sc}</div></div>`;
+        st.querySelectorAll('.tfb button').forEach(b => b.onclick = () => { const ok = (+b.dataset.v === 1) === it[1]; S.last = ok; if (ok) S.sc++; stage() });
+        if ($('tn')) $('tn').onclick = () => { S.i++; S.last = undefined; stage() };
+      }
+    }
+    if (g.type === 'race') {
+      const mk = () => { const n = 2 + Math.floor(Math.random() * (g.max - 1)), k = 2 + Math.floor(Math.random() * (g.max - 1)), r = n * k; const o = new Set([r]); while (o.size < 3) { const d = r + (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random() * 4)); if (d > 0) o.add(d) } return { n, k, r, o: shuffle([...o]), e: g.emoji[Math.floor(Math.random() * g.emoji.length)] } };
+      if (!S.on && S.end === undefined) {
+        st.innerHTML = `${sw}<div class="game race"><h2>${esc(g.h)}</h2><p class="rp">${esc(g.p)}</p><div class="ctrl"><button class="btn sun big" id="rs">▶ ${kk ? 'Бастау' : 'Старт'}</button></div></div>`;
+        $('rs').onclick = () => { S.on = 1; S.sc = 0; S.t = g.sec; S.cur = mk(); clearInterval(P.tm); P.tm = setInterval(() => { if (!P || P.tab !== 3) { clearInterval(P && P.tm); return } S.t--; if (S.t <= 0) { clearInterval(P.tm); S.on = 0; S.end = 1 } stage() }, 1000); stage() };
+      } else if (S.end) {
+        st.innerHTML = `${sw}<div class="game race"><h2>${esc(g.h)}</h2><div class="stars">${S.sc}</div><div class="score">${kk ? 'дұрыс жауап!' : 'правильных ответов!'}</div><div class="ctrl"><button class="btn sun" id="ga">${x.again}</button></div></div>`;
+      } else {
+        const q = S.cur;
+        st.innerHTML = `${sw}<div class="game race"><div class="rtop"><span>⏱ ${S.t}</span><span>⭐ ${S.sc}</span></div>${vis({ t: 'groups', n: q.k, k: q.n, e: q.e }, 'sm')}<div class="rq">${q.n} · ${q.k} = ?</div><div class="ropts">${q.o.map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`;
+        st.querySelectorAll('.ropts button').forEach(b => b.onclick = () => { if (+b.dataset.v === q.r) { S.sc++; S.cur = mk(); stage() } else shake(b) });
+      }
+    }
+    st.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { clearInterval(P.tm); P.gi = +b.dataset.g; P.gs = {}; stage() });
+    if ($('ga')) $('ga').onclick = () => { clearInterval(P.tm); P.gs = {}; stage() };
   }
   if (P.tab === 4) { const b = c.board; st.innerHTML = `<div class="board"><h2>${esc(b.h)}</h2>${b.p.map(z => `<p>• ${esc(z)}</p>`).join('')}</div>` }
+  if (P.tab === 5 && c.video) { st.innerHTML = `<div class="vid"><video src="${esc(c.video)}" controls playsinline preload="metadata" poster="${esc(c.poster || '')}"></video></div>` }
 }
 document.addEventListener('keydown', e => {
   if (!P) return;
