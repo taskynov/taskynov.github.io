@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Админка · TASKYNOV Сабақ</title>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<style>main{margin:0 auto}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{flex:1 1 160px}.ok{color:var(--ok)}.er{color:var(--bad)}td small{color:var(--mut)}</style>
+</head>
+<body>
+<main>
+  <div class="top" style="justify-content:space-between"><a class="logo" href="./"><i></i><span>TASKYNOV<br><small>Админка</small></span></a><a class="btn ghost" href="./#cabinet">На сайт</a></div>
+  <div id="gate" class="panel">Проверяю доступ…</div>
+  <div id="adm" hidden>
+    <h1 class="t">Включить доступ после оплаты</h1>
+    <div class="panel">
+      <form id="act" class="form" style="max-width:none">
+        <div class="row">
+          <label>Телефон учителя<input class="inp" id="aPhone" type="tel" placeholder="+7 7__ ___ __ __" required></label>
+          <label>Тариф<select class="inp" id="aPlan"></select></label>
+          <label>Сумма, ₸<input class="inp" id="aSum" type="number" min="0"></label>
+          <label>Заметка<input class="inp" id="aNote" placeholder="Kaspi, имя отправителя"></label>
+        </div>
+        <div class="row"><button class="btn sun" type="submit">Включить доступ</button><button class="btn ghost" type="button" id="aRevoke">Отключить доступ</button></div>
+        <div class="msg" id="aMsg"></div>
+      </form>
+    </div>
+    <h2 style="font-size:24px;margin:26px 0 10px">Учителя</h2>
+    <div class="row" style="margin-bottom:10px"><label>Поиск<input class="inp" id="q" placeholder="телефон или имя"></label></div>
+    <div style="overflow-x:auto"><table id="tbl"></table></div>
+    <h2 style="font-size:24px;margin:26px 0 10px">Последние оплаты</h2>
+    <div style="overflow-x:auto"><table id="pays"></table></div>
+    <h2 style="font-size:24px;margin:26px 0 10px">Уроки</h2>
+    <p class="sub">Загрузить стартовые уроки из файла сайта (seed.json). Повторная загрузка обновляет уроки, не дублирует.</p>
+    <button class="btn blue" id="seed">Загрузить стартовые уроки</button> <span class="msg" id="sMsg"></span>
+    <div style="overflow-x:auto;margin-top:12px"><table id="les"></table></div>
+  </div>
+</main>
+<script type="module">
+const C=window.TSK;const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=x=>x?new Date(x).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const norm=s=>{let v=String(s||'').replace(/\D/g,'');if(v.length===11&&v[0]==='8')v='7'+v.slice(1);if(v.length===10)v='7'+v;return v};
+const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+const sb=createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+const {data:{session}}=await sb.auth.getSession();
+if(!session){$('gate').innerHTML='Войдите на сайте под аккаунтом администратора. <a href="./#login">Вход</a>';throw 0}
+const {data:me}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+if(!me||!me.is_admin){$('gate').textContent='Нет прав администратора.';throw 0}
+$('gate').hidden=true;$('adm').hidden=false;
+$('aPlan').innerHTML=C.PLANS.map((p,i)=>`<option value="${i}">${p.ru} — ${p.price.toLocaleString('ru-RU')} ₸</option>`).join('');
+const setSum=()=>$('aSum').value=C.PLANS[+$('aPlan').value].price;setSum();$('aPlan').onchange=setSum;
+let ALL=[];
+async function load(){
+  const {data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});ALL=data||[];draw();
+  const {data:p}=await sb.from('payments').select('months,amount,method,note,created_at,pro_until_after,profiles!payments_user_id_fkey(phone,name)').order('created_at',{ascending:false}).limit(30);
+  $('pays').innerHTML='<tr><th>Дата</th><th>Учитель</th><th>Тариф</th><th>₸</th><th>Доступ до</th><th>Заметка</th></tr>'+(p||[]).map(r=>`<tr><td>${d(r.created_at)}</td><td>+${esc(r.profiles?.phone)} <small>${esc(r.profiles?.name)}</small></td><td>${r.months} мес.</td><td>${r.amount}</td><td>${d(r.pro_until_after)}</td><td>${esc(r.note)}</td></tr>`).join('');
+  const {data:l}=await sb.from('lessons').select('id,subject,grade,quarter,num,title,free').order('subject');
+  $('les').innerHTML='<tr><th>ID</th><th>Предмет</th><th>Класс</th><th>Четв.</th><th>Название</th><th>Бесплатно</th></tr>'+(l||[]).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.subject)}</td><td>${r.grade}</td><td>${r.quarter}</td><td>${esc(r.title)}</td><td>${r.free?'да':''}</td></tr>`).join('');
+}
+function draw(){
+  const q=$('q').value.trim().toLowerCase(),now=new Date();
+  const rows=ALL.filter(r=>!q||r.phone.includes(q.replace(/\D/g,'')||'§')||r.name.toLowerCase().includes(q));
+  $('tbl').innerHTML='<tr><th>Телефон</th><th>Имя, школа</th><th>Статус</th><th>Регистрация</th><th></th></tr>'+rows.map(r=>{const pro=r.pro_until&&new Date(r.pro_until)>now,tr=new Date(r.trial_until)>now;return `<tr><td>+${esc(r.phone)}</td><td>${esc(r.name)}<br><small>${esc(r.school)}</small></td><td>${r.is_admin?'админ':pro?'<b class="ok">Pro до '+d(r.pro_until)+'</b>':tr?'пробный до '+d(r.trial_until):'<span class="er">закрыт</span>'}</td><td>${d(r.created_at)}</td><td><button class="btn ghost" data-p="${esc(r.phone)}" style="min-height:36px">Выбрать</button></td></tr>`}).join('');
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('aPhone').value='+'+b.dataset.p;window.scrollTo(0,0)});
+}
+$('q').oninput=draw;
+$('act').onsubmit=async e=>{e.preventDefault();const p=C.PLANS[+$('aPlan').value],m=$('aMsg');
+  const {data,error}=await sb.rpc('activate_plan',{p_phone:norm($('aPhone').value),p_months:p.months,p_amount:+$('aSum').value||0,p_method:'kaspi',p_note:$('aNote').value});
+  m.className='msg '+(error?'er':'ok');m.textContent=error?(error.message.includes('not found')?'Учитель с таким номером не найден — пусть сначала зарегистрируется':error.message):`Готово: доступ до ${d(data.pro_until)}`;if(!error){$('aNote').value='';load()}};
+$('aRevoke').onclick=async()=>{if(!$('aPhone').value)return;const {error}=await sb.rpc('revoke_plan',{p_phone:norm($('aPhone').value)});$('aMsg').className='msg '+(error?'er':'ok');$('aMsg').textContent=error?error.message:'Доступ отключён';load()};
+$('seed').onclick=async()=>{const m=$('sMsg');m.textContent='Загружаю…';try{
+  const L=await fetch('seed.json').then(r=>r.json());
+  for(const l of L){
+    let r=await sb.from('lessons').upsert({id:l.id,subject:l.s,grade:l.g,quarter:l.q,num:l.n,lang:'kk',title:l.title,title_ru:l.ru,goal:l.goal,free:!!l.free});if(r.error)throw r.error;
+    r=await sb.from('lesson_content').upsert({lesson_id:l.id,content:{slides:l.slides,quiz:l.quiz,sheet:l.sheet,game:l.game,board:l.board}});if(r.error)throw r.error;}
+  m.className='msg ok';m.textContent='Загружено уроков: '+L.length;load()}catch(e){m.className='msg er';m.textContent=e.message}};
+load();
+</script>
+</body>
+</html>
