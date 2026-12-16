@@ -151,3 +151,18 @@ grant select on public.lessons, public.lesson_content to anon, authenticated;
 grant select on public.profiles, public.payments to authenticated;
 grant insert, update, delete on public.lessons, public.lesson_content to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- 9. Сброс пароля учителю (только админ)
+create extension if not exists pgcrypto with schema extensions;
+create or replace function public.admin_set_password(p_phone text, p_password text)
+returns void language plpgsql security definer set search_path = public, extensions, auth as $$
+declare uid uuid;
+begin
+  if not public.is_admin() then raise exception 'not admin'; end if;
+  if length(p_password) < 6 then raise exception 'password too short'; end if;
+  select id into uid from public.profiles where phone = regexp_replace(p_phone, '\D', '', 'g');
+  if uid is null then raise exception 'teacher not found'; end if;
+  update auth.users set encrypted_password = extensions.crypt(p_password, extensions.gen_salt('bf')), updated_at = now() where id = uid;
+end $$;
+revoke execute on function public.admin_set_password(text,text) from public, anon;
+grant execute on function public.admin_set_password(text,text) to authenticated;

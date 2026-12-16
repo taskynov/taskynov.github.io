@@ -251,7 +251,7 @@ function stage() {
   const st = $('pb'), x = t(), c = P.c;
   if (P.tab === 0) {
     const s = c.slides[P.si];
-    st.innerHTML = `<div class="slide"><h2>${esc(s.h)}</h2>${s.big ? `<div class="big">${esc(s.big)}</div>` : ''}${s.ray ? ray : ''}${s.p.map(z => `<p>${esc(z)}</p>`).join('')}<span class="pg">${P.si + 1} / ${c.slides.length}</span></div><div class="ctrl"><button class="btn ghost" id="sp" ${P.si ? '' : 'disabled'}>← ${x.prev}</button><button class="btn sun" id="sn" ${P.si < c.slides.length - 1 ? '' : 'disabled'}>${x.next} →</button></div>`;
+    st.innerHTML = `<div class="slide${s.cover ? ' cover' : ''}">${s.icon ? `<span class="sicon" aria-hidden="true">${esc(s.icon)}</span>` : ''}<h2>${esc(s.h)}</h2>${s.big ? `<div class="big">${esc(s.big)}</div>` : ''}${s.ray ? ray : ''}${s.p.map(z => `<p>${esc(z)}</p>`).join('')}<span class="pg">${P.si + 1} / ${c.slides.length}</span><span class="prog" style="width:${(P.si + 1) / c.slides.length * 100}%"></span></div><div class="ctrl"><button class="btn ghost" id="sp" ${P.si ? '' : 'disabled'}>← ${x.prev}</button><button class="btn sun" id="sn" ${P.si < c.slides.length - 1 ? '' : 'disabled'}>${x.next} →</button></div>`;
     $('sp').onclick = () => { P.si = Math.max(0, P.si - 1); stage() }; $('sn').onclick = () => { P.si = Math.min(c.slides.length - 1, P.si + 1); stage() };
   }
   if (P.tab === 1) {

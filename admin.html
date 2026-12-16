@@ -25,6 +25,7 @@
           <label>Заметка<input class="inp" id="aNote" placeholder="Kaspi, имя отправителя"></label>
         </div>
         <div class="row"><button class="btn sun" type="submit">Включить доступ</button><button class="btn ghost" type="button" id="aRevoke">Отключить доступ</button></div>
+        <div class="row"><label>Новый пароль учителю (если забыл)<input class="inp" id="aPass" type="text" autocomplete="off" placeholder="не меньше 6 символов"></label><button class="btn ghost" type="button" id="aReset">Сменить пароль</button></div>
         <div class="msg" id="aMsg"></div>
       </form>
     </div>
@@ -72,6 +73,8 @@ $('act').onsubmit=async e=>{e.preventDefault();const p=C.PLANS[+$('aPlan').value
   const {data,error}=await sb.rpc('activate_plan',{p_phone:norm($('aPhone').value),p_months:p.months,p_amount:+$('aSum').value||0,p_method:'kaspi',p_note:$('aNote').value});
   m.className='msg '+(error?'er':'ok');m.textContent=error?(error.message.includes('not found')?'Учитель с таким номером не найден — пусть сначала зарегистрируется':error.message):`Готово: доступ до ${d(data.pro_until)}`;if(!error){$('aNote').value='';load()}};
 $('aRevoke').onclick=async()=>{if(!$('aPhone').value)return;const {error}=await sb.rpc('revoke_plan',{p_phone:norm($('aPhone').value)});$('aMsg').className='msg '+(error?'er':'ok');$('aMsg').textContent=error?error.message:'Доступ отключён';load()};
+$('aReset').onclick=async()=>{const p=$('aPass').value.trim(),m=$('aMsg');if(!$('aPhone').value||p.length<6){m.className='msg er';m.textContent='Укажите телефон и пароль от 6 символов';return}
+  const {error}=await sb.rpc('admin_set_password',{p_phone:norm($('aPhone').value),p_password:p});m.className='msg '+(error?'er':'ok');m.textContent=error?error.message:'Пароль изменён. Отправьте его учителю в WhatsApp.';if(!error)$('aPass').value=''};
 $('seed').onclick=async()=>{const m=$('sMsg');m.textContent='Загружаю…';try{
   const L=await fetch('seed.json').then(r=>r.json());
   for(const l of L){
