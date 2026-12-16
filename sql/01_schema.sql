@@ -144,3 +144,10 @@ create policy "content admin" on public.lesson_content for all using (public.is_
 grant execute on function public.activate_plan(text,int,int,text,text) to authenticated;
 grant execute on function public.revoke_plan(text) to authenticated;
 grant execute on function public.has_access() to authenticated, anon;
+
+-- 8. Доступ Data API (в новых проектах Supabase гранты не выдаются автоматически)
+grant usage on schema public to anon, authenticated;
+grant select on public.lessons, public.lesson_content to anon, authenticated;
+grant select on public.profiles, public.payments to authenticated;
+grant insert, update, delete on public.lessons, public.lesson_content to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
