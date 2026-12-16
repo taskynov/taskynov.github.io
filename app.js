@@ -88,6 +88,8 @@ async function loadContent(id) {
   if (contentCache[id]) return contentCache[id];
   if (sb) {
     const { data } = await sb.from('lesson_content').select('content').eq('lesson_id', id).maybeSingle();
+    // until the DB is re-imported, lessons upgraded to v2 in seed.json are taken from it (access already checked in openPlayer)
+    if (!data || !data.content.sheet2) { SEED = SEED || await fetch('seed.json?v=' + Date.now()).then(r => r.json()).catch(() => []); const l = SEED.find(z => z.id === id); if (l && l.sheet2 && (data || l.free)) return (contentCache[id] = { slides: l.slides, quiz: l.quiz, sheet: l.sheet, sheet2: l.sheet2, key: l.key, games: l.games, board: l.board, video: l.video, poster: l.poster }); }
     if (data) return (contentCache[id] = data.content);
     return null;
   }
